@@ -1,13 +1,13 @@
-const CACHE_NAME = 'tamil-voice-ledger-v2';
+const CACHE_NAME = 'tamil-voice-ledger-v3';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
-  './storage.js',
-  './drive.js',
-  './parser.js',
-  './voice.js',
+  './styles.css?v=3',
+  './app.js?v=3',
+  './storage.js?v=3',
+  './drive.js?v=3',
+  './parser.js?v=3',
+  './voice.js?v=3',
   './manifest.json',
   './icon.svg'
 ];
@@ -32,23 +32,25 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-first so updates show immediately; falls back to cache when offline
 self.addEventListener('fetch', (event) => {
-  // Never cache API requests
-  if (event.request.url.includes('/api/') || event.request.url.includes('generativelanguage.googleapis.com')) {
+  if (
+    event.request.method !== 'GET' ||
+    event.request.url.includes('/api/') ||
+    event.request.url.includes('generativelanguage.googleapis.com')
+  ) {
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        if (!response || response.status !== 200 || response.type !== 'basic') {
-          return response;
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         return response;
-      });
-    })
+      })
+      .catch(() => caches.match(event.request))
   );
 });

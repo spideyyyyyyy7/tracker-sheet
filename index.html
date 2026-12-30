@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -122,9 +122,21 @@
         <button type="button" class="chip active" data-filter="all">அனைத்தும்</button>
         <button type="button" class="chip" data-filter="given">− கொடுத்தது</button>
         <button type="button" class="chip" data-filter="received">+ வாங்கியது</button>
+        <button type="button" class="chip" data-filter="by-name" id="chipByName">பெயர்</button>
+        <button type="button" class="chip" data-filter="by-date" id="chipByDate">தேதி</button>
       </div>
+
+      <!-- Person / Date Selector Panel -->
+      <div class="people-panel hidden" id="peoplePanel" aria-label="பெயர் அல்லது தேதி பட்டியல்">
+        <div class="people-panel-header">
+          <span id="peoplePanelTitle">தேர்வு செய்யவும்:</span>
+          <button type="button" class="pill-btn hidden" id="btnAllPeople">← அனைத்தும் காட்டு</button>
+        </div>
+        <div class="people-list" id="peopleList"></div>
+      </div>
+
       <div class="search-row">
-        <input type="text" id="searchInput" class="search-input" placeholder="பெயர் அல்லது தேதி தேடு..." />
+        <input type="text" id="searchInput" class="search-input" placeholder="பெயர், தேதி அல்லது காரணம் தேடு..." />
         <button type="button" class="clear-btn hidden" id="btnClearFilter">✖</button>
       </div>
     </section>
@@ -133,7 +145,7 @@
     <main class="ledger-container">
       <div class="ledger-head" role="row">
         <span class="col-date">தேதி</span>
-        <span class="col-name">பெயர்</span>
+        <span class="col-name">பெயர் / காரணம்</span>
         <span class="col-amount">தொகை (₹)</span>
       </div>
       <div class="ledger-list" id="ledgerList" role="list">
@@ -144,23 +156,13 @@
         <p><strong>பதிவுகள் இல்லை</strong></p>
         <p class="empty-hint">மேலே உள்ள <strong>"பதிவு செய்"</strong> மைக் பட்டனை அழுத்திப் பேசுங்கள்.</p>
       </div>
+      <!-- Clean inline total line (no bottom floating boxes) -->
+      <div class="ledger-summary-line" id="ledgerSummaryLine" aria-label="மொத்தக் கணக்கு">
+        <span>வாங்கியது: <strong class="sum-in" id="totalReceived">+₹0</strong></span>
+        <span>கொடுத்தது: <strong class="sum-out" id="totalGiven">−₹0</strong></span>
+        <span>இருப்பு: <strong class="sum-net" id="totalNet">₹0</strong></span>
+      </div>
     </main>
-
-    <!-- Sticky Bottom Automatic Total Bar -->
-    <footer class="totals-bar" aria-label="மொத்தக் கணக்கு">
-      <div class="total-item total-received">
-        <span class="total-label">+ வாங்கியது</span>
-        <strong class="total-val" id="totalReceived">₹0</strong>
-      </div>
-      <div class="total-item total-given">
-        <span class="total-label">− கொடுத்தது</span>
-        <strong class="total-val" id="totalGiven">₹0</strong>
-      </div>
-      <div class="total-item total-net" id="totalNetBox">
-        <span class="total-label">நிகர இருப்பு</span>
-        <strong class="total-val" id="totalNet">₹0</strong>
-      </div>
-    </footer>
   </div>
 
   <!-- Settings & Backup Modal -->
@@ -287,10 +289,14 @@
   <div class="modal-backdrop hidden" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h2 id="editTitle">✏️ பதிவைத் திருத்து</h2>
+        <h2 id="editTitle">📝 முழு விவரம் &amp; திருத்தம்</h2>
         <button type="button" class="icon-btn" id="btnCloseEdit" aria-label="மூடு">✖</button>
       </div>
       <div class="modal-body">
+        <div class="raw-note-box hidden" id="editRawVoiceBox">
+          <span class="raw-note-label">🎤 முழு குரல் குறிப்பு (அப்படியே சேமிக்கப்பட்டது):</span>
+          <p class="raw-note-text" id="editRawVoiceText"></p>
+        </div>
         <div class="confirm-type-toggle">
           <button type="button" class="type-btn type-given active" id="editTypeGiven">− கொடுத்தது</button>
           <button type="button" class="type-btn type-received" id="editTypeReceived">+ வாங்கியது</button>
@@ -324,10 +330,10 @@
   <!-- Toast message -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./storage.js"></script>
-  <script src="./drive.js"></script>
-  <script src="./parser.js"></script>
-  <script src="./voice.js"></script>
-  <script src="./app.js"></script>
+  <script src="./storage.js?v=3"></script>
+  <script src="./drive.js?v=3"></script>
+  <script src="./parser.js?v=3"></script>
+  <script src="./voice.js?v=3"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>

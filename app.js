@@ -27,7 +27,9 @@
 
   let entries = loadEntries();
   let settings = loadSettings();
-  let currentFilter = 'all';
+  let currentFilter = 'all'; // 'all' | 'given' | 'received' | 'by-name' | 'by-date'
+  let selectedPerson = '';
+  let selectedDate = '';
   let searchQuery = '';
   let highlightedIds = new Set();
   let confirmType = 'given';
@@ -74,10 +76,125 @@
     }
   }
 
+  function renderPeoplePanel() {
+    const panel = $('peoplePanel');
+    const isByName = currentFilter === 'by-name';
+    const isByDate = currentFilter === 'by-date';
+    panel.classList.toggle('hidden', !isByName && !isByDate);
+    if (!isByName && !isByDate) return;
+
+    const listEl = $('peopleList');
+    listEl.innerHTML = '';
+
+    if (isByName) {
+      const map = new Map();
+      for (const e of entries) {
+        const name = String(e.person || 'பெயர் இல்லை').trim();
+        const key = name.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, { name, count: 0, given: 0, received: 0 });
+        }
+        const item = map.get(key);
+        item.count += 1;
+        if (e.type === 'received') item.received += Number(e.amount) || 0;
+        else item.given += Number(e.amount) || 0;
+      }
+
+      const sorted = [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'ta'));
+      $('btnAllPeople').classList.toggle('hidden', !selectedPerson);
+      $('peoplePanelTitle').textContent = selectedPerson
+        ? `தேர்ந்தெடுத்த பெயர்: ${selectedPerson}`
+        : `பெயர்கள் (${sorted.length}):`;
+
+      if (sorted.length === 0) {
+        listEl.innerHTML = '<span class="helper-text">இன்னும் எந்தப் பெயரும் பதிவு செய்யப்படவில்லை.</span>';
+        return;
+      }
+
+      for (const p of sorted) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = selectedPerson.toLowerCase() === p.name.toLowerCase();
+        btn.className = 'person-card' + (isActive ? ' active' : '');
+        const net = p.received - p.given;
+        const metaClass = net >= 0 ? 'received' : 'given';
+        const metaText = net >= 0
+          ? `+${formatINR(net)} (${p.count})`
+          : `−${formatINR(net)} (${p.count})`;
+
+        btn.innerHTML = `
+          <span class="person-card-name">${escapeHtml(p.name)}</span>
+          <span class="person-card-meta ${metaClass}">${metaText}</span>
+        `;
+        btn.onclick = () => {
+          selectedPerson = isActive ? '' : p.name;
+          render();
+        };
+        listEl.appendChild(btn);
+      }
+      return;
+    }
+
+    // By Date list
+    const dmap = new Map();
+    for (const e of entries) {
+      const d = e.date;
+      if (!dmap.has(d)) {
+        dmap.set(d, { date: d, count: 0, given: 0, received: 0 });
+      }
+      const item = dmap.get(d);
+      item.count += 1;
+      if (e.type === 'received') item.received += Number(e.amount) || 0;
+      else item.given += Number(e.amount) || 0;
+    }
+
+    const sortedDates = [...dmap.values()].sort((a, b) => b.date.localeCompare(a.date));
+    $('btnAllPeople').classList.toggle('hidden', !selectedDate);
+    $('peoplePanelTitle').textContent = selectedDate
+      ? `தேர்ந்தெடுத்த தேதி: ${formatDisplayDate(selectedDate)}`
+      : `தேதிகள் (${sortedDates.length}):`;
+
+    if (sortedDates.length === 0) {
+      listEl.innerHTML = '<span class="helper-text">இன்னும் எந்தத் தேதியும் பதிவு செய்யப்படவில்லை.</span>';
+      return;
+    }
+
+    for (const d of sortedDates) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isActive = selectedDate === d.date;
+      btn.className = 'person-card' + (isActive ? ' active' : '');
+      const net = d.received - d.given;
+      const metaClass = net >= 0 ? 'received' : 'given';
+      const metaText = net >= 0
+        ? `+${formatINR(net)} (${d.count})`
+        : `−${formatINR(net)} (${d.count})`;
+
+      btn.innerHTML = `
+        <span class="person-card-name">${escapeHtml(formatDisplayDate(d.date))}</span>
+        <span class="person-card-meta ${metaClass}">${metaText}</span>
+      `;
+      btn.onclick = () => {
+        selectedDate = isActive ? '' : d.date;
+        render();
+      };
+      listEl.appendChild(btn);
+    }
+  }
+
   function render() {
+    renderPeoplePanel();
+
     const q = searchQuery.trim().toLowerCase();
     const filtered = entries.filter((e) => {
-      if (currentFilter !== 'all' && e.type !== currentFilter) return false;
+      if (currentFilter === 'given' && e.type !== 'given') return false;
+      if (currentFilter === 'received' && e.type !== 'received') return false;
+      if (currentFilter === 'by-name' && selectedPerson) {
+        if (String(e.person || '').toLowerCase() !== selectedPerson.toLowerCase()) return false;
+      }
+      if (currentFilter === 'by-date' && selectedDate) {
+        if (e.date !== selectedDate) return false;
+      }
       if (q) {
         const dateDisp = formatDisplayDate(e.date).toLowerCase();
         const hay = `${e.person} ${e.date} ${dateDisp} ${e.note} ${e.amount}`.toLowerCase();
@@ -106,13 +223,14 @@
         const dateParts = formatDisplayDate(entry.date).split(' ');
         const year = entry.date.slice(0, 4);
 
+        const hasNotes = Boolean(entry.note || entry.rawVoice);
         row.innerHTML = `
           <div class="ledger-date">
             ${escapeHtml(dateParts.join(' '))}
             <small>${escapeHtml(year)}</small>
           </div>
           <div class="ledger-name-wrap">
-            <span class="ledger-name">${escapeHtml(entry.person)}</span>
+            <span class="ledger-name">${escapeHtml(entry.person)}${hasNotes ? '<span class="ledger-note-badge" title="குறிப்பு உள்ளது">📝</span>' : ''}</span>
             ${entry.note ? `<span class="ledger-note">${escapeHtml(entry.note)}</span>` : ''}
           </div>
           <div class="ledger-amount ${isRec ? 'received' : 'given'}">
@@ -124,22 +242,22 @@
       }
     }
 
-    // Automatic running totals (reflects active search/filter so total matches what's on screen)
+    // Inline summary line (no sticky bottom boxes)
     const totals = computeTotals(filtered);
     $('totalReceived').textContent = '+' + formatINR(totals.received);
     $('totalGiven').textContent = '−' + formatINR(totals.given);
 
-    const netBox = $('totalNetBox');
-    netBox.classList.remove('positive', 'negative');
+    const netEl = $('totalNet');
+    netEl.classList.remove('positive', 'negative');
     if (totals.net >= 0) {
-      netBox.classList.add('positive');
-      $('totalNet').textContent = '+' + formatINR(totals.net);
+      netEl.classList.add('positive');
+      netEl.textContent = '+' + formatINR(totals.net);
     } else {
-      netBox.classList.add('negative');
-      $('totalNet').textContent = '−' + formatINR(totals.net);
+      netEl.classList.add('negative');
+      netEl.textContent = '−' + formatINR(totals.net);
     }
 
-    $('btnClearFilter').classList.toggle('hidden', !q && currentFilter === 'all' && highlightedIds.size === 0);
+    $('btnClearFilter').classList.toggle('hidden', !q && !selectedPerson && !selectedDate && currentFilter === 'all' && highlightedIds.size === 0);
     updateStorageBadge();
     updateStorageStats();
   }
@@ -371,6 +489,9 @@
     $('editPerson').value = entry.person;
     $('editAmount').value = entry.amount;
     $('editNote').value = entry.note || '';
+    const hasRaw = Boolean(entry.rawVoice && entry.rawVoice.trim());
+    $('editRawVoiceBox').classList.toggle('hidden', !hasRaw);
+    $('editRawVoiceText').textContent = hasRaw ? entry.rawVoice : '';
     $('editModal').classList.remove('hidden');
   }
 
@@ -500,9 +621,17 @@
         document.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
         chip.classList.add('active');
         currentFilter = chip.dataset.filter;
+        if (currentFilter !== 'by-name') selectedPerson = '';
+        if (currentFilter !== 'by-date') selectedDate = '';
         render();
       };
     });
+
+    $('btnAllPeople').onclick = () => {
+      selectedPerson = '';
+      selectedDate = '';
+      render();
+    };
 
     $('searchInput').oninput = (e) => {
       searchQuery = e.target.value;
@@ -512,6 +641,8 @@
     $('btnClearFilter').onclick = () => {
       searchQuery = '';
       currentFilter = 'all';
+      selectedPerson = '';
+      selectedDate = '';
       highlightedIds.clear();
       $('searchInput').value = '';
       document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === 'all'));

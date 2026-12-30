@@ -300,37 +300,58 @@
     return '';
   }
 
-  const REASON_KEYWORDS = [
-    'சிமெண்ட்', 'சிமென்ட்', 'மணல்', 'ஜல்லி', 'செங்கல்', 'கம்பி', 'கூலி', 'கொத்தனார்',
-    'மேஸ்திரி', 'பெயிண்ட்', 'பெயின்ட்', 'பைப்', 'எலக்ட்ரிகல்', 'வயரிங்', 'டைல்ஸ்',
-    'டிரான்ஸ்போர்ட்', 'வாடகை', 'அட்வான்ஸ்', 'லோடு', 'சாப்பாடு', 'சம்பளம்', 'பில்',
-    'மெட்டீரியல்', 'வண்டி', 'மரம்', 'கதவு', 'ஜன்னல்', 'கல்', 'எம்சாண்ட்', 'கான்கிரீட்',
-    'வெல்டிங்', 'கிரேன்', 'டீசல்', 'பெட்ரோல்', 'மிஷின்', 'வேலை', 'கரண்ட்', 'போரிங்',
-    'cement', 'sand', 'msand', 'm-sand', 'jelly', 'brick', 'bricks', 'steel', 'rod',
-    'labour', 'labor', 'wage', 'wages', 'salary', 'advance', 'rent', 'paint', 'load',
-    'transport', 'diesel', 'petrol', 'pipe', 'plumbing', 'electric', 'electrical',
-    'tiles', 'wood', 'door', 'window', 'concrete', 'food', 'bill', 'material', 'work',
-    'mason', 'mistri', 'welding', 'jcb', 'lorry', 'tipper', 'tractor', 'auto'
-  ];
+  const REASON_MAP_TA = {
+    'சிமெண்ட்': 'சிமெண்ட்', 'சிமென்ட்': 'சிமெண்ட்', 'cement': 'சிமெண்ட்',
+    'மணல்': 'மணல்', 'sand': 'மணல்', 'msand': 'எம்சாண்ட்', 'm-sand': 'எம்சாண்ட்', 'எம்சாண்ட்': 'எம்சாண்ட்',
+    'ஜல்லி': 'ஜல்லி', 'jelly': 'ஜல்லி',
+    'செங்கல்': 'செங்கல்', 'brick': 'செங்கல்', 'bricks': 'செங்கல்',
+    'கம்பி': 'கம்பி', 'steel': 'கம்பி', 'rod': 'கம்பி',
+    'கூலி': 'கூலி', 'labour': 'கூலி', 'labor': 'கூலி', 'wage': 'கூலி', 'wages': 'கூலி',
+    'சம்பளம்': 'சம்பளம்', 'salary': 'சம்பளம்',
+    'கொத்தனார்': 'கொத்தனார்', 'mason': 'கொத்தனார்',
+    'மேஸ்திரி': 'மேஸ்திரி', 'mistri': 'மேஸ்திரி',
+    'பெயிண்ட்': 'பெயிண்ட்', 'பெயின்ட்': 'பெயிண்ட்', 'paint': 'பெயிண்ட்',
+    'பைப்': 'பைப்', 'pipe': 'பைப்', 'plumbing': 'பிளம்பிங்',
+    'எலக்ட்ரிகல்': 'எலக்ட்ரிகல்', 'வயரிங்': 'வயரிங்', 'electric': 'எலக்ட்ரிகல்', 'electrical': 'எலக்ட்ரிகல்',
+    'டைல்ஸ்': 'டைல்ஸ்', 'tiles': 'டைல்ஸ்',
+    'டிரான்ஸ்போர்ட்': 'டிரான்ஸ்போர்ட்', 'transport': 'டிரான்ஸ்போர்ட்',
+    'வாடகை': 'வாடகை', 'rent': 'வாடகை',
+    'அட்வான்ஸ்': 'அட்வான்ஸ்', 'advance': 'அட்வான்ஸ்',
+    'லோடு': 'லோடு', 'load': 'லோடு',
+    'சாப்பாடு': 'சாப்பாடு', 'food': 'சாப்பாடு',
+    'பில்': 'பில்', 'bill': 'பில்',
+    'மெட்டீரியல்': 'மெட்டீரியல்', 'material': 'மெட்டீரியல்',
+    'வண்டி': 'வண்டி', 'lorry': 'லாரி', 'tipper': 'டிப்பர்', 'tractor': 'டிராக்டர்', 'auto': 'ஆட்டோ', 'jcb': 'ஜேசிபி',
+    'மரம்': 'மரம்', 'wood': 'மரம்',
+    'கதவு': 'கதவு', 'door': 'கதவு',
+    'ஜன்னல்': 'ஜன்னல்', 'window': 'ஜன்னல்',
+    'கல்': 'கல்',
+    'கான்கிரீட்': 'கான்கிரீட்', 'concrete': 'கான்கிரீட்',
+    'வெல்டிங்': 'வெல்டிங்', 'welding': 'வெல்டிங்',
+    'கிரேன்': 'கிரேன்',
+    'டீசல்': 'டீசல்', 'diesel': 'டீசல்',
+    'பெட்ரோல்': 'பெட்ரோல்', 'petrol': 'பெட்ரோல்',
+    'மிஷின்': 'மிஷின்', 'வேலை': 'வேலை', 'work': 'வேலை',
+    'கரண்ட்': 'கரண்ட்', 'போரிங்': 'போரிங்'
+  };
 
   function extractNote(text, person = '') {
     const lower = text.toLowerCase();
     const found = [];
 
-    // 1. Match known construction purpose/reason keywords
-    for (const kw of REASON_KEYWORDS) {
+    // 1. Match known construction purpose/reason keywords — always normalize to TAMIL
+    for (const [kw, taWord] of Object.entries(REASON_MAP_TA)) {
       if (lower.includes(kw.toLowerCase())) {
-        // Avoid duplicate variants (e.g. சிமெண்ட் vs சிமென்ட்)
-        if (!found.some((f) => f.toLowerCase() === kw.toLowerCase())) {
-          found.push(kw);
+        if (!found.includes(taWord)) {
+          found.push(taWord);
         }
       }
     }
     if (found.length > 0) {
-      return [...new Set(found)].slice(0, 3).join(', ');
+      return found.slice(0, 3).join(', ');
     }
 
-    // 2. Fallback: look for explicit "...க்காக ..." / "...க்கு ..." reason phrase excluding person name
+    // 2. Fallback: keep only Tamil-script descriptive tokens (never save stray English)
     const stripped = text
       .replace(/\d{4}[-\/]\d{1,2}[-\/]\d{1,2}/g, ' ')
       .replace(/\d{1,2}[-\/\.]\d{1,2}(?:[-\/\.]\d{2,4})?/g, ' ')
@@ -344,11 +365,13 @@
     const personStem = person ? person.toLowerCase().replace(/[ு்]$/, '') : '';
     const extraTokens = [];
     for (const rawTok of stripped.split(/\s+/).filter(Boolean)) {
-      const cleaned = rawTok.toLowerCase().replace(/[.,?!:;'"()\[\]{}\-+]/g, '');
+      const cleanRaw = rawTok.replace(/[.,?!:;'"()\[\]{}\-+]/g, '');
+      const cleaned = cleanRaw.toLowerCase();
       if (!cleaned || cleaned.length < 2) continue;
+      if (!/[\u0B80-\u0BFF]/.test(cleanRaw)) continue; // Tamil script only
       if (noiseSet.has(cleaned) || MONTHS_EN[cleaned]) continue;
       if (personStem && cleaned.includes(personStem)) continue;
-      extraTokens.push(rawTok.replace(/[.,?!:;'"()\[\]{}\-+]/g, ''));
+      extraTokens.push(cleanRaw);
     }
     return extraTokens.slice(0, 3).join(' ').trim();
   }
@@ -564,12 +587,12 @@ Extract ONE transaction from this spoken Tamil/Tanglish/English text:
 Return ONLY strict JSON:
 {
   "date": "YYYY-MM-DD",
-  "person": "Name in Tamil or matching known name",
+  "person": "Name written ONLY in Tamil script (never English, e.g., ரமேஷ், மாலிக்)",
   "type": "given" or "received",
   "amount": number (positive integer/float, no commas),
-  "note": "short optional reason like சிமெண்ட் or கூலி, else empty string"
+  "note": "short reason written ONLY in Tamil script (e.g., சிமெண்ட், கூலி, மணல்), else empty string"
 }
-Rules: கொடுத்தோம்/அனுப்பினோம்/செலவு/paid/minus => "given". வாங்கினோம்/வந்தது/வரவு/plus => "received".`;
+Rules: ALWAYS transliterate/translate person and note into TAMIL script — never save English words. கொடுத்தோம்/அனுப்பினோம்/செலவு/paid/minus => "given". வாங்கினோம்/வந்தது/வரவு/plus => "received".`;
   }
 
   function buildAskPrompt(question, today, entries = []) {

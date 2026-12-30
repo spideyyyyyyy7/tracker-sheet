@@ -24,12 +24,12 @@ Extract ONE transaction from this spoken Tamil/Tanglish/English text:
 Return ONLY strict JSON:
 {
   "date": "YYYY-MM-DD",
-  "person": "Name in Tamil or matching known name",
+  "person": "Name written ONLY in Tamil script (never English, e.g., ரமேஷ், மாலிக்)",
   "type": "given" or "received",
   "amount": number (positive integer/float, no commas),
-  "note": "short optional reason like சிமெண்ட் or கூலி, else empty string"
+  "note": "short reason written ONLY in Tamil script (e.g., சிமெண்ட், கூலி, மணல்), else empty string"
 }
-Rules: கொடுத்தோம்/அனுப்பினோம்/செலவு/paid/minus => "given". வாங்கினோம்/வந்தது/வரவு/plus => "received".`;
+Rules: ALWAYS transliterate/translate person and note into TAMIL script — never save English words. கொடுத்தோம்/அனுப்பினோம்/செலவு/paid/minus => "given". வாங்கினோம்/வந்தது/வரவு/plus => "received".`;
   } else if (task === 'ask') {
     const compact = entries.slice(0, 300).map((e) => ({
       id: e.id,

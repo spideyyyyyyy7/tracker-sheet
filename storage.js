@@ -119,7 +119,7 @@
   }
 
   function toCsv(entries) {
-    const header = ['தேதி (Date)', 'பெயர் (Name)', 'வகை (Type)', 'தொகை (+ / -)', 'கொடுத்தது', 'வாங்கியது', 'குறிப்பு'];
+    const header = ['தேதி', 'பெயர்', 'வகை', 'தொகை (+ / -)', 'கொடுத்தது', 'வாங்கியது', 'குறிப்பு'];
     const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = entries.map((e) => {
       const signed = e.type === 'received' ? e.amount : -e.amount;
