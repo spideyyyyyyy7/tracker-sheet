@@ -1,0 +1,19 @@
+{
+  "name": "Tracker Sheet — குரல் கணக்கு",
+  "short_name": "Tracker Sheet",
+  "description": "முதியோருக்கு எளிதான குரல் வழி வரவு-செலவு கணக்குப் புத்தகம் (Offline & Private Local Storage)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "orientation": "portrait",
+  "lang": "ta-IN",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

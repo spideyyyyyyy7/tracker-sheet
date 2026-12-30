@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="description" content="முதியோருக்கு எளிதான குரல் வழி கன்ஸ்ட்ரக்ஷன் கணக்குப் புத்தகம்" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Tracker Sheet — குரல் கணக்கு</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="./icon.svg" alt="" class="brand-icon" />
+        <div>
+          <h1 class="brand-title">Tracker Sheet</h1>
+          <span class="brand-badge" id="storageBadge">லோக்கல் சேமிப்பு • பாதுகாப்பானது</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btnManualAdd" aria-label="கையால் பதிவு செய்" title="கையால் சேர்">
+          ➕
+        </button>
+        <button type="button" class="icon-btn" id="btnSettings" aria-label="அமைப்புகள் மற்றும் பேக்கப்" title="அமைப்புகள்">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Voice Action Bar -->
+    <section class="voice-controls" aria-label="குரல் கட்டுப்பாடுகள்">
+      <button type="button" class="voice-btn voice-btn-add" id="btnVoiceAdd">
+        <span class="mic-circle" aria-hidden="true">🎤</span>
+        <span class="voice-btn-text">
+          <strong>பதிவு செய்</strong>
+          <small>புதிய கணக்கு சொல்</small>
+        </span>
+      </button>
+
+      <button type="button" class="voice-btn voice-btn-ask" id="btnVoiceAsk">
+        <span class="mic-circle" aria-hidden="true">🔎</span>
+        <span class="voice-btn-text">
+          <strong>கணக்கு கேள்</strong>
+          <small>குரலில் பதில் பெறு</small>
+        </span>
+      </button>
+    </section>
+
+    <!-- Live Listening Banner -->
+    <div class="listen-banner hidden" id="listenBanner" role="status" aria-live="polite">
+      <div class="listen-pulse"></div>
+      <div class="listen-info">
+        <strong id="listenTitle">கேட்டுக்கொண்டிருக்கிறேன்... பேசுங்கள்</strong>
+        <p id="listenTranscript">எ.கா: "12ஆம் தேதி ரமேஷுக்கு 15000 கொடுத்தோம்"</p>
+      </div>
+      <button type="button" class="stop-btn" id="btnStopListen">நிறுத்து</button>
+    </div>
+
+    <!-- Spoken Answer Card (from Voice Search) -->
+    <section class="answer-card hidden" id="answerCard" role="status" aria-live="polite">
+      <div class="answer-header">
+        <strong>🔊 கணக்கு பதில்</strong>
+        <div class="answer-actions">
+          <button type="button" class="pill-btn" id="btnRepeatAnswer">🔁 மீண்டும் கேள்</button>
+          <button type="button" class="pill-btn" id="btnCloseAnswer">✖ மூடு</button>
+        </div>
+      </div>
+      <p class="answer-question" id="answerQuestion"></p>
+      <p class="answer-text" id="answerText"></p>
+    </section>
+
+    <!-- Confirmation Preview Card (before saving a voice entry) -->
+    <section class="confirm-card hidden" id="confirmCard" aria-label="பதிவு உறுதிப்படுத்தல்">
+      <div class="confirm-title">இந்தப் பதிவைச் சேமிக்கலாமா?</div>
+      <p class="confirm-raw" id="confirmRaw"></p>
+
+      <div class="confirm-type-toggle">
+        <button type="button" class="type-btn type-given active" id="confirmTypeGiven">
+          − கொடுத்தது
+        </button>
+        <button type="button" class="type-btn type-received" id="confirmTypeReceived">
+          + வாங்கியது
+        </button>
+      </div>
+
+      <div class="confirm-grid">
+        <label class="field-group">
+          <span>தேதி</span>
+          <input type="date" id="confirmDate" class="big-input" />
+        </label>
+        <label class="field-group">
+          <span>பெயர்</span>
+          <input type="text" id="confirmPerson" class="big-input" placeholder="எ.கா: ரமேஷ்" />
+        </label>
+        <label class="field-group full-width">
+          <span>தொகை (₹)</span>
+          <input type="number" id="confirmAmount" class="big-input amount-input" inputmode="numeric" placeholder="0" />
+        </label>
+        <label class="field-group full-width">
+          <span>குறிப்பு (விருப்பமானால்)</span>
+          <input type="text" id="confirmNote" class="big-input" placeholder="எ.கா: சிமெண்ட் / கூலி" />
+        </label>
+      </div>
+
+      <div class="confirm-actions">
+        <button type="button" class="action-btn btn-save" id="btnConfirmSave">✔ சேமி</button>
+        <button type="button" class="action-btn btn-cancel" id="btnConfirmCancel">✖ வேண்டாம்</button>
+      </div>
+    </section>
+
+    <!-- Filter & Search Bar -->
+    <section class="filter-bar" aria-label="தேடல் மற்றும் வடிகட்டி">
+      <div class="filter-chips">
+        <button type="button" class="chip active" data-filter="all">அனைத்தும்</button>
+        <button type="button" class="chip" data-filter="given">− கொடுத்தது</button>
+        <button type="button" class="chip" data-filter="received">+ வாங்கியது</button>
+      </div>
+      <div class="search-row">
+        <input type="text" id="searchInput" class="search-input" placeholder="பெயர் அல்லது தேதி தேடு..." />
+        <button type="button" class="clear-btn hidden" id="btnClearFilter">✖</button>
+      </div>
+    </section>
+
+    <!-- Main Single-Row Ledger Table -->
+    <main class="ledger-container">
+      <div class="ledger-head" role="row">
+        <span class="col-date">தேதி</span>
+        <span class="col-name">பெயர்</span>
+        <span class="col-amount">தொகை (₹)</span>
+      </div>
+      <div class="ledger-list" id="ledgerList" role="list">
+        <!-- Rows inserted dynamically -->
+      </div>
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-emoji">📒</div>
+        <p><strong>பதிவுகள் இல்லை</strong></p>
+        <p class="empty-hint">மேலே உள்ள <strong>"பதிவு செய்"</strong> மைக் பட்டனை அழுத்திப் பேசுங்கள்.</p>
+      </div>
+    </main>
+
+    <!-- Sticky Bottom Automatic Total Bar -->
+    <footer class="totals-bar" aria-label="மொத்தக் கணக்கு">
+      <div class="total-item total-received">
+        <span class="total-label">+ வாங்கியது</span>
+        <strong class="total-val" id="totalReceived">₹0</strong>
+      </div>
+      <div class="total-item total-given">
+        <span class="total-label">− கொடுத்தது</span>
+        <strong class="total-val" id="totalGiven">₹0</strong>
+      </div>
+      <div class="total-item total-net" id="totalNetBox">
+        <span class="total-label">நிகர இருப்பு</span>
+        <strong class="total-val" id="totalNet">₹0</strong>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="settingsTitle">⚙️ அமைப்புகள் & பேக்கப்</h2>
+        <button type="button" class="icon-btn" id="btnCloseSettings" aria-label="மூடு">✖</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-section">
+          <h3>📱 App போல் போனில் சேர்க்க</h3>
+          <button type="button" class="action-btn btn-secondary hidden" id="btnInstallApp">
+            📲 முகப்புத் திரையில் சேர் (Install App)
+          </button>
+          <p class="helper-text" id="installHint">
+            Android Chrome → மேலே <strong>⋮</strong> மெனு → <strong>"Add to Home screen"</strong> தேர்வு செய்யுங்கள்.
+          </p>
+        </div>
+
+        <div class="setting-section">
+          <h3>☁️ Google Drive இணைப்பு (அவர்களின் சொந்த Drive)</h3>
+          <p class="helper-text">
+            <strong>எளிமையான வழி:</strong> கீழே உள்ள பட்டனைத் தட்டினால் Android-இல் <strong>Google Drive</strong>-இல் ஒரே தட்டில் சேமிக்கலாம் (Setup எதுவும் தேவையில்லை!).
+          </p>
+          <button type="button" class="action-btn btn-save" id="btnShareDrive">
+            ☁️ Drive-க்கு அனுப்பு / பகிர் (1-Tap)
+          </button>
+
+          <hr style="border:none;border-top:1px solid #CBD5E1;margin:4px 0;" />
+
+          <p class="helper-text">
+            <strong>தானியங்கி Sync (OAuth):</strong> Google OAuth Client ID உள்ளிட்டு <code>kural-kanakku-ledger.json</code> கோப்பாக அவர்களின் Drive-இல் நேரடியாக சேமிக்கலாம்.
+          </p>
+          <label class="field-group">
+            <span>Google OAuth Client ID</span>
+            <input type="text" id="googleClientId" class="big-input" placeholder="xxxx.apps.googleusercontent.com" />
+          </label>
+          <label class="toggle-row">
+            <span>ஒவ்வொரு பதிவுக்கும் தானாக Drive Sync செய்</span>
+            <input type="checkbox" id="toggleDriveAuto" checked />
+          </label>
+          <div class="backup-grid">
+            <button type="button" class="action-btn btn-save" id="btnDriveUpload">⬆ இப்போது Drive-ல் சேமி</button>
+            <button type="button" class="action-btn btn-secondary" id="btnDriveRestore">⬇ Drive-லிருந்து எடு</button>
+          </div>
+
+          <hr style="border:none;border-top:1px solid #CBD5E1;margin:4px 0;" />
+
+          <p class="helper-text">
+            <strong>விருப்பம் — Google Sheets (Drive):</strong> <code>apps-script-sheets.gs</code> URL கொடுத்தால் எல்லா வரவு-செலவும் Excel போல Drive Sheet-இல் வரிசையாக விழும்.
+          </p>
+          <label class="field-group">
+            <span>Google Apps Script URL</span>
+            <input type="url" id="sheetsWebhookUrl" class="big-input" placeholder="https://script.google.com/macros/s/.../exec" />
+          </label>
+          <div class="backup-grid">
+            <button type="button" class="action-btn btn-secondary" id="btnSheetsSync">📊 Sheet-ஐ புதுப்பி</button>
+            <button type="button" class="action-btn btn-save" id="btnSaveDriveSettings">✔ Drive சேமி</button>
+          </div>
+        </div>
+
+        <div class="setting-section">
+          <h3>💾 பேக்கப் & Excel (Local Data பாதுகாப்பாக)</h3>
+          <p class="helper-text">தரவு முழுவதும் இந்தப் போனில் மட்டுமே சேமிக்கப்படுகிறது. வாரம் ஒருமுறை Backup எடுத்து WhatsApp-இல் பத்திரப்படுத்தவும்.</p>
+          <div class="backup-grid">
+            <button type="button" class="action-btn btn-save" id="btnExportJson">⬇ Backup சேமி (JSON)</button>
+            <button type="button" class="action-btn btn-secondary" id="btnExportCsv">📊 Excel (CSV)</button>
+            <label class="action-btn btn-secondary file-label">
+              ⬆ Backup திரும்பப் பெறு
+              <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+            </label>
+          </div>
+          <p class="helper-text stats-line" id="storageStats"></p>
+        </div>
+
+        <div class="setting-section">
+          <h3>🔊 குரல் அமைப்பு</h3>
+          <label class="toggle-row">
+            <span>பதில் மற்றும் சேமிப்புக்கு குரலில் பேசு (Voice Reply)</span>
+            <input type="checkbox" id="toggleVoiceReply" checked />
+          </label>
+          <button type="button" class="action-btn btn-secondary" id="btnTestVoice">🔊 குரலைச் சோதி</button>
+        </div>
+
+        <div class="setting-section">
+          <h3>🤖 விருப்பம்: Gemini AI இணைப்பு</h3>
+          <p class="helper-text">
+            சாதாரணமாக இணையம்/API இல்லாமலேயே தமிழ் குரல் பதிவு &amp; தேடல் இயங்கும்.
+            இன்னும் துல்லியமான AI புரிதலுக்கு கீழே Gemini Backend URL அல்லது API Key தரலாம்.
+          </p>
+          <label class="field-group">
+            <span>Mode</span>
+            <select id="geminiMode" class="big-input">
+              <option value="local">லோக்கல் மட்டும் (இலவசம் &amp; எளிது)</option>
+              <option value="proxy">Backend Proxy URL (/api/gemini - பாதுகாப்பானது)</option>
+              <option value="direct">நேரடி Gemini API Key (இந்த போனில் மட்டும்)</option>
+            </select>
+          </label>
+          <label class="field-group hidden" id="proxyUrlWrap">
+            <span>Proxy Endpoint URL</span>
+            <input type="url" id="geminiProxyUrl" class="big-input" placeholder="/api/gemini" />
+          </label>
+          <label class="field-group hidden" id="apiKeyWrap">
+            <span>Gemini API Key (இங்கே மட்டுமே சேமிக்கப்படும்)</span>
+            <input type="password" id="geminiApiKey" class="big-input" placeholder="AIza..." autocomplete="off" />
+          </label>
+          <button type="button" class="action-btn btn-save" id="btnSaveSettings">அமைப்புகளைச் சேமி</button>
+        </div>
+
+        <div class="setting-section danger-zone">
+          <h3>🗑 மாதிரிப் பதிவு &amp; சுத்தம்</h3>
+          <div class="backup-grid">
+            <button type="button" class="action-btn btn-secondary" id="btnLoadSample">மாதிரி கணக்கு சேர்</button>
+            <button type="button" class="action-btn btn-danger" id="btnClearAll">அனைத்தையும் அழி</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Entry Modal -->
+  <div class="modal-backdrop hidden" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="editTitle">✏️ பதிவைத் திருத்து</h2>
+        <button type="button" class="icon-btn" id="btnCloseEdit" aria-label="மூடு">✖</button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-type-toggle">
+          <button type="button" class="type-btn type-given active" id="editTypeGiven">− கொடுத்தது</button>
+          <button type="button" class="type-btn type-received" id="editTypeReceived">+ வாங்கியது</button>
+        </div>
+        <div class="confirm-grid">
+          <label class="field-group">
+            <span>தேதி</span>
+            <input type="date" id="editDate" class="big-input" />
+          </label>
+          <label class="field-group">
+            <span>பெயர்</span>
+            <input type="text" id="editPerson" class="big-input" />
+          </label>
+          <label class="field-group full-width">
+            <span>தொகை (₹)</span>
+            <input type="number" id="editAmount" class="big-input amount-input" inputmode="numeric" />
+          </label>
+          <label class="field-group full-width">
+            <span>குறிப்பு</span>
+            <input type="text" id="editNote" class="big-input" />
+          </label>
+        </div>
+        <div class="confirm-actions">
+          <button type="button" class="action-btn btn-save" id="btnEditSave">✔ மாற்று</button>
+          <button type="button" class="action-btn btn-danger" id="btnEditDelete">🗑 நீக்கு</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast message -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./storage.js"></script>
+  <script src="./drive.js"></script>
+  <script src="./parser.js"></script>
+  <script src="./voice.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
