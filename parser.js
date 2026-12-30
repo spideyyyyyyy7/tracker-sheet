@@ -110,8 +110,8 @@
       }
     }
 
-    // "12 ஆம் தேதி" / "12ஆம் தேதி" / "12 தேதி" / "12th"
-    const taDayMatch = t.match(/(\d{1,2})\s*(?:ஆம்|ம்|ஆவது|தாம்|th|st|nd|rd)?\s*(?:தேதி|திதி|thethi)/i);
+    // "12 ஆம் தேதி" / "12-ஆம் தேதி" / "12ஆம் தேதி" / "12 தேதி" / "12 அன்று" / "12th"
+    const taDayMatch = t.match(/(\d{1,2})\s*[-\s]*(?:ஆம்|ம்|ஆவது|தாம்|th|st|nd|rd)?\s*(?:தேதி|திதி|thethi|தேதியா|தேதியில|அன்று|அன்னைக்கு)/i);
     if (taDayMatch) {
       const day = Number(taDayMatch[1]);
       if (day >= 1 && day <= 31) {
@@ -126,6 +126,33 @@
         }
         // If spoken day is in future (> today) and no month name, assume last month if far ahead
         if (month === now.getMonth() + 1 && day > now.getDate() + 1) {
+          month -= 1;
+          if (month < 1) {
+            month = 12;
+            year -= 1;
+          }
+        }
+        return { iso: toISO(year, month, day), explicit: true };
+      }
+    }
+
+    // Tamil spoken day words (e.g., "பன்னிரண்டாம் தேதி")
+    const TA_ORDINAL_DAYS = {
+      'ஒன்றாம்': 1, 'ஒண்ணாம்': 1, 'இரண்டாம்': 2, 'ரெண்டாம்': 2, 'மூன்றாம்': 3, 'மூணாம்': 3,
+      'நான்காம்': 4, 'நாலாம்': 4, 'ஐந்தாம்': 5, 'அஞ்சாம்': 5, 'ஆறாம்': 6, 'ஏழாம்': 7,
+      'எட்டாம்': 8, 'ஒன்பதாம்': 9, 'பத்தாம்': 10, 'பதினொன்றாம்': 11, 'பன்னிரண்டாம்': 12,
+      'பன்னெண்டாம்': 12, 'பதிமூன்றாம்': 13, 'பதினான்காம்': 14, 'பதினைந்தாம்': 15,
+      'பதினாறாம்': 16, 'பதினேழாம்': 17, 'பதினெட்டாம்': 18, 'பத்தொன்பதாம்': 19, 'இருபதாம்': 20,
+      'இருபத்தி ஒன்றாம்': 21, 'இருபத்தி இரண்டாம்': 22, 'இருபத்தி மூன்றாம்': 23,
+      'இருபத்தி நான்காம்': 24, 'இருபத்தி ஐந்தாம்': 25, 'இருபத்தி ஆறாம்': 26,
+      'இருபத்தி ஏழாம்': 27, 'இருபத்தி எட்டாம்': 28, 'இருபத்தி ஒன்பதாம்': 29, 'முப்பதாம்': 30,
+      'முப்பத்தி ஒன்றாம்': 31
+    };
+    for (const [word, day] of Object.entries(TA_ORDINAL_DAYS)) {
+      if (t.includes(word)) {
+        let month = now.getMonth() + 1;
+        let year = now.getFullYear();
+        if (day > now.getDate() + 1) {
           month -= 1;
           if (month < 1) {
             month = 12;
@@ -273,20 +300,117 @@
     return '';
   }
 
+  const REASON_KEYWORDS = [
+    'சிமெண்ட்', 'சிமென்ட்', 'மணல்', 'ஜல்லி', 'செங்கல்', 'கம்பி', 'கூலி', 'கொத்தனார்',
+    'மேஸ்திரி', 'பெயிண்ட்', 'பெயின்ட்', 'பைப்', 'எலக்ட்ரிகல்', 'வயரிங்', 'டைல்ஸ்',
+    'டிரான்ஸ்போர்ட்', 'வாடகை', 'அட்வான்ஸ்', 'லோடு', 'சாப்பாடு', 'சம்பளம்', 'பில்',
+    'மெட்டீரியல்', 'வண்டி', 'மரம்', 'கதவு', 'ஜன்னல்', 'கல்', 'எம்சாண்ட்', 'கான்கிரீட்',
+    'வெல்டிங்', 'கிரேன்', 'டீசல்', 'பெட்ரோல்', 'மிஷின்', 'வேலை', 'கரண்ட்', 'போரிங்',
+    'cement', 'sand', 'msand', 'm-sand', 'jelly', 'brick', 'bricks', 'steel', 'rod',
+    'labour', 'labor', 'wage', 'wages', 'salary', 'advance', 'rent', 'paint', 'load',
+    'transport', 'diesel', 'petrol', 'pipe', 'plumbing', 'electric', 'electrical',
+    'tiles', 'wood', 'door', 'window', 'concrete', 'food', 'bill', 'material', 'work',
+    'mason', 'mistri', 'welding', 'jcb', 'lorry', 'tipper', 'tractor', 'auto'
+  ];
+
+  function extractNote(text, person = '') {
+    const lower = text.toLowerCase();
+    const found = [];
+
+    // 1. Match known construction purpose/reason keywords
+    for (const kw of REASON_KEYWORDS) {
+      if (lower.includes(kw.toLowerCase())) {
+        // Avoid duplicate variants (e.g. சிமெண்ட் vs சிமென்ட்)
+        if (!found.some((f) => f.toLowerCase() === kw.toLowerCase())) {
+          found.push(kw);
+        }
+      }
+    }
+    if (found.length > 0) {
+      return [...new Set(found)].slice(0, 3).join(', ');
+    }
+
+    // 2. Fallback: look for explicit "...க்காக ..." / "...க்கு ..." reason phrase excluding person name
+    const stripped = text
+      .replace(/\d{4}[-\/]\d{1,2}[-\/]\d{1,2}/g, ' ')
+      .replace(/\d{1,2}[-\/\.]\d{1,2}(?:[-\/\.]\d{2,4})?/g, ' ')
+      .replace(/₹|\d+/g, ' ');
+    const noiseSet = new Set([
+      ...NOISE_WORDS.map((w) => w.toLowerCase()),
+      ...RECEIVED_WORDS.map((w) => w.toLowerCase()),
+      ...GIVEN_WORDS.map((w) => w.toLowerCase()),
+      'எதுக்கு', 'எதற்காக', 'எதுக்காக', 'காரணம்', 'காரணத்திற்கு'
+    ]);
+    const personStem = person ? person.toLowerCase().replace(/[ு்]$/, '') : '';
+    const extraTokens = [];
+    for (const rawTok of stripped.split(/\s+/).filter(Boolean)) {
+      const cleaned = rawTok.toLowerCase().replace(/[.,?!:;'"()\[\]{}\-+]/g, '');
+      if (!cleaned || cleaned.length < 2) continue;
+      if (noiseSet.has(cleaned) || MONTHS_EN[cleaned]) continue;
+      if (personStem && cleaned.includes(personStem)) continue;
+      extraTokens.push(rawTok.replace(/[.,?!:;'"()\[\]{}\-+]/g, ''));
+    }
+    return extraTokens.slice(0, 3).join(' ').trim();
+  }
+
   function parseEntryLocal(text, knownNames = [], refDate) {
     const dateInfo = parseDateFromText(text, refDate);
     const amount = parseAmountFromText(text);
     const type = detectType(text);
     const person = extractPerson(text, knownNames) || '';
+    const note = extractNote(text, person);
 
     return {
       date: dateInfo.iso,
       person,
       type,
       amount,
-      note: '',
+      note,
       rawVoice: text.trim()
     };
+  }
+
+  function buildBreakdownText(items, includeDate) {
+    if (!items || items.length === 0) return '';
+    // Keep note/reason distinct so spoken answer explicitly says WHO, AMOUNT, and WHY
+    const map = new Map();
+    for (const e of items) {
+      const noteKey = String(e.note || '').trim();
+      const key = includeDate
+        ? `${e.date}||${e.person}||${e.type}||${noteKey}`
+        : `${e.person}||${e.type}||${noteKey}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          date: e.date,
+          person: e.person,
+          type: e.type,
+          note: noteKey,
+          amount: 0
+        });
+      }
+      map.get(key).amount += Number(e.amount) || 0;
+    }
+
+    return [...map.values()]
+      .slice(0, 12)
+      .map((row) => {
+        const action = row.type === 'received' ? 'கிட்ட இருந்து வாங்கினது' : 'கொடுத்தது';
+        const datePrefix = includeDate ? `${formatDisplayDate(row.date)}: ` : '';
+        const reasonPart = row.note ? ` (${row.note} காரணத்திற்கு)` : '';
+        return `${datePrefix}${row.person} - ${action} ${row.amount} ரூபாய்${reasonPart}`;
+      })
+      .join(', ');
+  }
+
+  function buildPersonBreakdown(items) {
+    return items
+      .slice(0, 10)
+      .map((e) => {
+        const action = e.type === 'received' ? 'வாங்கியது' : 'கொடுத்தது';
+        const reasonPart = e.note ? ` (${e.note} காரணத்திற்கு)` : '';
+        return `${formatDisplayDate(e.date)} அன்று ${e.amount} ரூபாய் ${action}${reasonPart}`;
+      })
+      .join(', ');
   }
 
   function answerQuestionLocal(question, entries, refDate) {
@@ -306,8 +430,10 @@
       }
     }
 
-    const askGiven = /கொடுத்த|அனுப்பி|செலவு|paid|given|sent|koduth|anuppi|யாருக்கு/i.test(t);
-    const askReceived = /வாங்கி|வந்த|கிடைத்த|வரவு|received|got|vaangi|யார் கிட்ட/i.test(t);
+    const askGiven = /கொடுத்த|அனுப்பி|செலவு|paid|given|sent|koduth|anuppi|யாருக்கு|யாருக்கெல்லாம்|எவருக்கு/i.test(t);
+    const askReceived = /வாங்கி|வந்த|கிடைத்த|வரவு|received|got|vaangi|யார் கிட்ட|யாரிடம்/i.test(t);
+    const askWho = /யார்|யாருக்கு|யாருக்கெல்லாம்|யாரிடம்|who|list|விவரம்|பேர்|பெயர்/i.test(t);
+    const askWhy = /எதுக்கு|எதற்காக|எதுக்காக|காரணம்|why|reason|purpose|for what/i.test(t);
     const filterType = askGiven && !askReceived ? 'given' : askReceived && !askGiven ? 'received' : 'all';
 
     let filtered = [...entries];
@@ -330,8 +456,9 @@
     const label = parts.join(' - ') || 'மொத்தக் கணக்கு';
 
     if (filtered.length === 0) {
+      const verb = filterType === 'given' ? 'கொடுத்த' : filterType === 'received' ? 'வாங்கிய' : '';
       return {
-        answer: `${label}: எந்தப் பதிவும் இல்லை.`,
+        answer: `${label}: ${verb ? verb + ' ' : ''}எந்தப் பதிவும் இல்லை.`,
         matchedIds: [],
         filterDate: dateInfo.explicit ? dateInfo.iso : '',
         filterPerson: matchedPerson
@@ -342,35 +469,40 @@
     const sumReceived = filtered.filter((e) => e.type === 'received').reduce((s, e) => s + e.amount, 0);
     const net = sumReceived - sumGiven;
 
+    // ALWAYS include recipient/sender names, amounts, and reasons (note)
+    const detailsWithDate = buildBreakdownText(filtered, true);
+    const detailsSameDate = buildBreakdownText(filtered, false);
+
     let answer = '';
     if (dateInfo.explicit && !matchedPerson) {
-      const details = filtered
-        .slice(0, 8)
-        .map((e) => `${e.person} ${e.type === 'received' ? 'வாங்கியது' : 'கொடுத்தது'} ${e.amount} ரூபாய்`)
-        .join(', ');
       if (filterType === 'given') {
-        answer = `${formatDisplayDate(dateInfo.iso)} அன்று மொத்தம் ${sumGiven} ரூபாய் கொடுத்திருக்கீங்க. விவரம்: ${details}.`;
+        answer = `${formatDisplayDate(dateInfo.iso)} அன்று ${detailsSameDate}. மொத்தம் கொடுத்தது ${sumGiven} ரூபாய்.`;
       } else if (filterType === 'received') {
-        answer = `${formatDisplayDate(dateInfo.iso)} அன்று மொத்தம் ${sumReceived} ரூபாய் வாங்கியிருக்கீங்க. விவரம்: ${details}.`;
+        answer = `${formatDisplayDate(dateInfo.iso)} அன்று ${detailsSameDate}. மொத்தம் வாங்கியது ${sumReceived} ரூபாய்.`;
       } else {
-        answer = `${formatDisplayDate(dateInfo.iso)} அன்று ${filtered.length} பதிவுகள். கொடுத்தது ${sumGiven} ரூபாய், வாங்கியது ${sumReceived} ரூபாய். விவரம்: ${details}.`;
+        answer = `${formatDisplayDate(dateInfo.iso)} அன்று ${detailsSameDate}. மொத்தம் கொடுத்தது ${sumGiven} ரூபாய், வாங்கியது ${sumReceived} ரூபாய்.`;
       }
     } else if (matchedPerson) {
       const who = dateInfo.explicit ? `${formatDisplayDate(dateInfo.iso)} அன்று ${matchedPerson}` : matchedPerson;
+      const personDetails = buildPersonBreakdown(filtered, matchedPerson);
       if (filterType === 'given') {
-        answer = `${who} கணக்கில் மொத்தம் ${sumGiven} ரூபாய் கொடுத்திருக்கீங்க (${filtered.length} பதிவுகள்).`;
+        answer = `${who}: ${personDetails}. மொத்தம் கொடுத்தது ${sumGiven} ரூபாய்.`;
       } else if (filterType === 'received') {
-        answer = `${who} கணக்கில் மொத்தம் ${sumReceived} ரூபாய் வாங்கியிருக்கீங்க (${filtered.length} பதிவுகள்).`;
+        answer = `${who}: ${personDetails}. மொத்தம் வாங்கியது ${sumReceived} ரூபாய்.`;
+      } else if (askWhy) {
+        answer = `${who}: ${personDetails}.`;
       } else {
-        answer = `${who} கணக்கில் கொடுத்தது ${sumGiven} ரூபாய், வாங்கியது ${sumReceived} ரூபாய். நிகர இருப்பு ${net >= 0 ? 'பிளஸ் ' : 'மைனஸ் '}${Math.abs(net)} ரூபாய்.`;
+        answer = `${who} கணக்கு: ${personDetails}. கொடுத்தது ${sumGiven} ரூபாய், வாங்கியது ${sumReceived} ரூபாய். நிகர இருப்பு ${net >= 0 ? 'பிளஸ் ' : 'மைனஸ் '}${Math.abs(net)} ரூபாய்.`;
       }
     } else {
       if (filterType === 'given') {
-        answer = `இதுவரை மொத்தம் ${sumGiven} ரூபாய் கொடுத்திருக்கீங்க (${filtered.length} பதிவுகள்).`;
+        answer = `இதுவரை ${detailsWithDate}. மொத்தம் கொடுத்தது ${sumGiven} ரூபாய்.`;
       } else if (filterType === 'received') {
-        answer = `இதுவரை மொத்தம் ${sumReceived} ரூபாய் வாங்கியிருக்கீங்க (${filtered.length} பதிவுகள்).`;
+        answer = `இதுவரை ${detailsWithDate}. மொத்தம் வாங்கியது ${sumReceived} ரூபாய்.`;
+      } else if (askWho || askWhy) {
+        answer = `இதுவரை ${detailsWithDate}. மொத்தம் வாங்கியது ${sumReceived} ரூபாய், கொடுத்தது ${sumGiven} ரூபாய்.`;
       } else {
-        answer = `மொத்தக் கணக்கு: வாங்கியது ${sumReceived} ரூபாய், கொடுத்தது ${sumGiven} ரூபாய். நிகர இருப்பு ${net >= 0 ? 'பிளஸ் ' : 'மைனஸ் '}${Math.abs(net)} ரூபாய்.`;
+        answer = `மொத்தக் கணக்கு: ${detailsWithDate}. வாங்கியது ${sumReceived} ரூபாய், கொடுத்தது ${sumGiven} ரூபாய். நிகர இருப்பு ${net >= 0 ? 'பிளஸ் ' : 'மைனஸ் '}${Math.abs(net)} ரூபாய்.`;
       }
     }
 

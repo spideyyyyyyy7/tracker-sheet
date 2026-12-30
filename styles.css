@@ -30,7 +30,7 @@ html, body {
   font-family: "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
   background: var(--bg);
   color: var(--text);
-  font-size: 18px;
+  font-size: 14.5px;
   line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
 }
@@ -77,14 +77,14 @@ html, body {
 
 .brand-title {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: 0.2px;
   line-height: 1.2;
 }
 
 .brand-badge {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   color: #FCD34D;
   font-weight: 700;
 }
@@ -124,15 +124,15 @@ html, body {
 
 .voice-btn {
   border: none;
-  border-radius: var(--radius);
-  padding: 16px 12px;
+  border-radius: 14px;
+  padding: 11px 10px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   cursor: pointer;
   color: #FFFFFF;
   text-align: left;
-  min-height: 82px;
+  min-height: 62px;
   box-shadow: var(--shadow);
   transition: transform 0.1s ease;
 }
@@ -160,14 +160,14 @@ html, body {
 }
 
 .mic-circle {
-  width: 48px;
-  height: 48px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.22);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.55rem;
+  font-size: 1.25rem;
   flex-shrink: 0;
 }
 
@@ -177,13 +177,13 @@ html, body {
 }
 
 .voice-btn-text strong {
-  font-size: 1.1rem;
+  font-size: 0.98rem;
   font-weight: 800;
   line-height: 1.2;
 }
 
 .voice-btn-text small {
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   opacity: 0.92;
   font-weight: 500;
 }
@@ -285,16 +285,16 @@ html, body {
 }
 
 .answer-question {
-  margin: 8px 0 4px;
-  font-size: 0.9rem;
+  margin: 6px 0 3px;
+  font-size: 0.84rem;
   color: #1E40AF;
   font-weight: 700;
 }
 
 .answer-text {
   margin: 4px 0 0;
-  font-size: 1.2rem;
-  font-weight: 800;
+  font-size: 1.02rem;
+  font-weight: 700;
   color: #0F172A;
   line-height: 1.5;
 }
@@ -302,27 +302,27 @@ html, body {
 /* Confirm Preview Card */
 .confirm-card {
   margin: 8px 14px;
-  padding: 16px;
+  padding: 13px 14px;
   background: var(--surface);
-  border: 3px solid #16A34A;
-  border-radius: var(--radius);
+  border: 2px solid #16A34A;
+  border-radius: 14px;
   box-shadow: var(--shadow);
 }
 
 .confirm-title {
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 800;
   margin-bottom: 4px;
 }
 
 .confirm-raw {
-  margin: 0 0 12px;
-  font-size: 0.92rem;
+  margin: 0 0 10px;
+  font-size: 0.84rem;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 600;
   background: #F8FAFC;
-  padding: 8px 10px;
-  border-radius: 10px;
+  padding: 7px 9px;
+  border-radius: 8px;
   border: 1px dashed var(--border);
 }
 
@@ -334,12 +334,12 @@ html, body {
 }
 
 .type-btn {
-  padding: 14px 10px;
-  border-radius: 12px;
-  font-size: 1.05rem;
-  font-weight: 800;
+  padding: 10px 8px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
   cursor: pointer;
-  border: 3px solid var(--border);
+  border: 2px solid var(--border);
   background: #F8FAFC;
   color: var(--muted);
 }
@@ -373,20 +373,20 @@ html, body {
 }
 
 .field-group span {
-  font-size: 0.9rem;
-  font-weight: 800;
+  font-size: 0.82rem;
+  font-weight: 700;
   color: var(--muted);
 }
 
 .big-input {
   width: 100%;
-  min-height: 52px;
-  padding: 10px 12px;
-  font-size: 1.1rem;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 0.96rem;
   font-weight: 700;
   font-family: inherit;
   border: 2px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: #FFFFFF;
   color: var(--text);
 }
@@ -397,7 +397,7 @@ html, body {
 }
 
 .amount-input {
-  font-size: 1.45rem;
+  font-size: 1.18rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -405,17 +405,17 @@ html, body {
 .confirm-actions {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .action-btn {
-  min-height: 54px;
-  padding: 12px 14px;
-  border-radius: 12px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 10px;
   border: none;
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: 0.95rem;
+  font-weight: 700;
   font-family: inherit;
   cursor: pointer;
   display: inline-flex;
@@ -455,14 +455,14 @@ html, body {
 
 .chip {
   flex: 1;
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: 38px;
+  padding: 6px 10px;
   border-radius: 999px;
   border: 2px solid var(--border);
   background: var(--surface);
   color: var(--muted);
-  font-size: 0.95rem;
-  font-weight: 800;
+  font-size: 0.86rem;
+  font-weight: 700;
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
@@ -481,12 +481,12 @@ html, body {
 
 .search-input {
   flex: 1;
-  min-height: 48px;
-  padding: 8px 14px;
-  border-radius: 12px;
+  min-height: 42px;
+  padding: 6px 12px;
+  border-radius: 10px;
   border: 2px solid var(--border);
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 0.92rem;
+  font-weight: 600;
   font-family: inherit;
   background: var(--surface);
   color: var(--text);
@@ -515,13 +515,13 @@ html, body {
 
 .ledger-head {
   display: grid;
-  grid-template-columns: 92px 1fr 122px;
+  grid-template-columns: 80px 1fr 110px;
   gap: 8px;
-  padding: 12px 14px;
+  padding: 9px 12px;
   background: var(--navy-soft);
   color: #F8FAFC;
-  font-size: 0.92rem;
-  font-weight: 800;
+  font-size: 0.82rem;
+  font-weight: 700;
 }
 
 .ledger-head .col-amount {
@@ -535,11 +535,11 @@ html, body {
 
 .ledger-row {
   display: grid;
-  grid-template-columns: 92px 1fr 122px;
+  grid-template-columns: 80px 1fr 110px;
   gap: 8px;
   align-items: center;
-  padding: 16px 14px;
-  border-bottom: 2px solid #E2E8F0;
+  padding: 10px 12px;
+  border-bottom: 1px solid #E2E8F0;
   background: #FFFFFF;
   cursor: pointer;
   width: 100%;
@@ -557,12 +557,12 @@ html, body {
 
 .ledger-row.highlight {
   background: #FEF9C3;
-  border-left: 6px solid #EAB308;
+  border-left: 5px solid #EAB308;
 }
 
 .ledger-date {
-  font-size: 0.95rem;
-  font-weight: 800;
+  font-size: 0.84rem;
+  font-weight: 700;
   color: #334155;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
@@ -570,9 +570,9 @@ html, body {
 
 .ledger-date small {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .ledger-name-wrap {
@@ -581,8 +581,8 @@ html, body {
 
 .ledger-name {
   display: block;
-  font-size: 1.15rem;
-  font-weight: 800;
+  font-size: 0.96rem;
+  font-weight: 700;
   color: #0F172A;
   white-space: nowrap;
   overflow: hidden;
@@ -591,8 +591,8 @@ html, body {
 
 .ledger-note {
   display: block;
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: 0.76rem;
+  font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -601,7 +601,7 @@ html, body {
 
 .ledger-amount {
   text-align: right;
-  font-size: 1.22rem;
+  font-size: 1rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -617,9 +617,9 @@ html, body {
 
 .ledger-type-tag {
   display: block;
-  font-size: 0.72rem;
-  font-weight: 800;
-  opacity: 0.9;
+  font-size: 0.68rem;
+  font-weight: 700;
+  opacity: 0.88;
 }
 
 .empty-state {
@@ -655,31 +655,31 @@ html, body {
   display: grid;
   grid-template-columns: 1fr 1fr 1.15fr;
   gap: 8px;
-  padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 9px 10px calc(9px + env(safe-area-inset-bottom, 0px));
   box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.25);
   z-index: 30;
 }
 
 .total-item {
-  border-radius: 12px;
-  padding: 8px 10px;
+  border-radius: 10px;
+  padding: 6px 8px;
   text-align: center;
   background: rgba(255, 255, 255, 0.08);
 }
 
 .total-label {
   display: block;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 600;
   opacity: 0.92;
 }
 
 .total-val {
   display: block;
-  font-size: 1.12rem;
+  font-size: 0.98rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .total-received .total-val {
